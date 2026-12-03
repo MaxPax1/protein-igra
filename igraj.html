@@ -10,7 +10,7 @@
   html, body { margin: 0; height: 100%; background: #0b141b; color: #f6f3ec; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
   main { display: none; min-height: 100dvh; box-sizing: border-box; padding: 5vh 6vw 17vw; flex-direction: column; justify-content: center; }
-  body[data-view="join"] #join, body[data-view="wait"] #wait, body[data-view="vote"] #vote, body[data-view="res"] #res { display: flex; }
+  body[data-view="join"] #join, body[data-view="wait"] #wait, body[data-view="vote"] #vote, body[data-view="res"] #res, body[data-view="tray"] #tray { display: flex; }
   h1 { margin: 0 0 .3em; font-size: 9vw; line-height: 1.1; color: #e8834a; }
   h2 { margin: 0 0 .5em; font-size: 7.4vw; line-height: 1.15; }
   p { margin: 0 0 1em; font-size: 4.6vw; line-height: 1.35; color: #b9c4cc; }
@@ -34,6 +34,19 @@
   #res { text-align: center; } #res h2 { font-size: 11vw; }
   #res.good h2 { color: #8fd19e; } #res.bad h2 { color: #e0685a; }
   #rsub { font-size: 5.4vw; color: #f6f3ec; }
+  #rlist { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vw; }
+  #rlist span { padding: 1.2vw 2.6vw 1.6vw; border-radius: 2.6vw; background: #1d2f3b; font-size: 7vw; line-height: 1.1; }
+  #rlist small { display: block; font-size: 3.4vw; font-weight: 800; color: #e8834a; }
+  #tq { font-size: 5.6vw; margin-bottom: .2em; } #tsub { margin-bottom: .7em; font-size: 4vw; }
+  #slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.6vw; padding: 2vw; border-radius: 3.4vw; background: #14232e; border: .7vw solid #33495a; }
+  #slots div { aspect-ratio: 1; border-radius: 2.2vw; border: .5vw dashed #33495a; display: flex; align-items: center; justify-content: center; font-size: 8.4vw; line-height: 1; }
+  #slots div.full { border-style: solid; border-color: #e8834a; background: #22343f; }
+  #foods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vw; margin-top: 3.4vw; }
+  .food { padding: 1.6vw .4vw 2vw; border-radius: 3vw; background: #1d2f3b; border: .6vw solid #33495a; text-align: center; font-size: 3.1vw; font-weight: 600;
+    line-height: 1.15; }
+  .food u { display: block; text-decoration: none; font-size: 9.6vw; line-height: 1.2; }
+  .food.used { opacity: .28; }
+  #tsent { margin: 1em 0 0; min-height: 1.4em; text-align: center; color: #8fd19e; font-weight: 700; font-size: 4.2vw; }
   footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 2.4vw; padding: 2.6vw 5vw calc(2.6vw + env(safe-area-inset-bottom));
     font-size: 3.8vw; color: #7f8d97; }
   #dot { width: 2.4vw; height: 2.4vw; border-radius: 50%; background: #e0685a; } #dot.on { background: #4fa468; }
@@ -61,10 +74,19 @@
   <div id="opts"></div>
   <p id="sent"></p>
 </main>
+<main id="tray">
+  <p class="tag" id="ttag"></p>
+  <h2 id="tq"></h2>
+  <p id="tsub"></p>
+  <div id="slots"></div>
+  <div id="foods"></div>
+  <p id="tsent"></p>
+</main>
 <main id="res">
   <p class="tag" id="rtag"></p>
   <h2 id="rmain"></h2>
   <p id="rsub"></p>
+  <div id="rlist"></div>
 </main>
 <footer><span id="dot"></span><span id="who"></span><span id="pts"></span></footer>
 <div id="flash"></div>
@@ -85,17 +107,41 @@ mem.set('id', id);
 let name = mem.get('name');
 let st = null;            // the last state the game sent
 let seen = -1e9;          // when we last heard from the game
-let ses = 0, score = 0, helloOk = false;
+let ses = 0, score = 0, helloOk = false, greeted = false;
 let mine = { q: 0, a: -1, ok: false };   // my answer to the current question
 let editing = !name;
 let net = null;
 
+const toPicks = (a) => (typeof a === 'string' && a ? a.split(',').map(Number) : []);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const alive = () => performance.now() - seen < 12000;
 function buzz(pattern) {
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
   const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');   // phones that cannot vibrate flash instead
 }
+// Sounds made on the phone itself: the whole class hears who got it right
+let ac = null;
+function unlock() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';   // iPhone: play even with the silent switch on
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume();
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', unlock, { passive: true });
+document.addEventListener('touchend', unlock, { passive: true });
+function tone(f0, f1, dur, vol, type, delay) {
+  if (!ac || ac.state !== 'running') return;
+  const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+const snd = {
+  right() { [[1319, 0], [1760, 0.13], [1319, 0.36], [1760, 0.49]].forEach(([f, d]) => { tone(f, f, 0.5, 0.5, 'sine', d); tone(f * 2, f * 2, 0.35, 0.18, 'sine', d); }); },
+  wrong() { tone(196, 185, 0.32, 0.4, 'sawtooth', 0); tone(139, 98, 0.75, 0.4, 'sawtooth', 0.36); },
+  pop() { tone(880, 1320, 0.09, 0.25, 'triangle', 0); },
+};
 function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} }
 
 function send() {
@@ -123,10 +169,28 @@ function render() {
       $('opts').innerHTML = st.q.opts.map((t, i) => `<div class="opt${i === my ? ' mine' : ''}" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(t)}</span></div>`).join('');
     }
     $('sent').textContent = my < 0 ? '' : mine.ok ? 'Poslano ✔ Možeš još promijeniti.' : 'Šaljem…';
+  } else if (st.k === 'tray') {
+    view = 'tray';
+    const picks = mine.q === st.q.id ? toPicks(mine.a) : [];
+    $('ttag').textContent = st.q.tag; $('tq').textContent = st.q.text; $('tsub').textContent = st.q.sub || '';
+    if ($('foods').dataset.key !== st.q.id + ':' + picks.join(',')) {
+      $('foods').dataset.key = st.q.id + ':' + picks.join(',');
+      $('slots').innerHTML = Array.from({ length: st.q.slots }, (_, i) => `<div class="${i < picks.length ? 'full' : ''}" data-s="${i}">${i < picks.length ? st.q.foods[picks[i]][0] : ''}</div>`).join('');
+      $('foods').innerHTML = st.q.foods.map((f, i) => `<div class="food${picks.includes(i) ? ' used' : ''}" data-i="${i}"><u>${f[0]}</u>${esc(f[1])}</div>`).join('');
+    }
+    $('tsent').textContent = picks.length < st.q.slots ? `Na pladnju: ${picks.length} / ${st.q.slots}` : mine.ok ? 'Poslano ✔ Možeš još mijenjati.' : 'Šaljem…';
+  } else if (st.k === 'tres') {
+    view = 'res';
+    const picks = mine.q === st.q.id ? toPicks(mine.a) : [], sum = st.r && id in st.r ? st.r[id] : -1, ok = sum >= st.goal;
+    $('res').className = ok ? 'good' : 'bad';
+    $('rtag').textContent = st.q.tag;
+    $('rmain').textContent = sum < 0 ? 'Bez pladnja' : sum + ' g';
+    $('rsub').textContent = sum < 0 ? 'Cilj je bio ' + st.goal + ' g.' : ok ? 'Bravo! Cilj je bio ' + st.goal + ' g.' : 'Premalo. Cilj je bio ' + st.goal + ' g.';
+    $('rlist').innerHTML = picks.map((i) => `<span>${st.q.foods[i][0]}<small>${st.g[i]} g</small></span>`).join('');
   } else if (st.k === 'result') {
     view = 'res';
     const my = mine.q === st.q.id ? mine.a : -1, L = (i) => 'ABCD'[i] + ' · ' + st.q.opts[i];
-    $('res').className = '';
+    $('res').className = ''; $('rlist').innerHTML = '';
     $('rtag').textContent = st.q.tag;
     if (st.q.quiz) {
       $('res').className = my === st.correct ? 'good' : 'bad';
@@ -152,14 +216,24 @@ function onMsg(topic, m) {
     if (m.sc) { helloOk = id in m.sc; if (helloOk) score = m.sc[id] || 0; }   // the game knows us, and this is our score
     if (!fresh) { render(); return; }
     const was = st; st = m;
-    if (st.k === 'vote' && (!was || was.k !== 'vote' || was.q.id !== st.q.id)) { if (mine.q !== st.q.id) mine = { q: 0, a: -1, ok: false }; buzz([120, 70, 120]); }
-    if (st.k === 'result' && was && was.k === 'vote') buzz(st.q.quiz && mine.q === st.q.id && mine.a === st.correct ? [60, 50, 60, 50, 200] : [200]);
-    if (!helloOk) send();
+    if ((st.k === 'vote' || st.k === 'tray') && (!was || was.k !== st.k || was.q.id !== st.q.id)) { if (mine.q !== st.q.id) mine = { q: 0, a: -1, ok: false }; buzz([120, 70, 120]); snd.pop(); }
+    if (st.k === 'result' && was && was.k === 'vote') {
+      const my = mine.q === st.q.id ? mine.a : -1;
+      if (!st.q.quiz) buzz(my === st.win ? [60, 50, 60] : [200]);
+      else if (my === st.correct) { buzz([60, 50, 60, 50, 200]); snd.right(); }
+      else { buzz([500]); if (my >= 0) snd.wrong(); }
+    }
+    if (st.k === 'tres' && was && was.k === 'tray') {
+      const sum = st.r && id in st.r ? st.r[id] : -1;
+      if (sum >= st.goal) { buzz([60, 50, 60, 50, 200]); snd.right(); } else { buzz([500]); if (sum >= 0) snd.wrong(); }
+    }
+    if (!helloOk || !greeted) { greeted = true; send(); }   // the first hello after opening the page also brings back my answer
     render();
   } else if (topic === 'k/' + id) {
     if (m.v !== ses) return;
     helloOk = true; score = m.score || 0;
     if (mine.q && m.q === mine.q && m.a === mine.a) mine.ok = true;
+    else if (!mine.q && st && st.q && m.q === st.q.id && m.a !== -1 && m.a !== undefined) mine = { q: m.q, a: m.a, ok: true };   // the page was reopened: the game still has my answer
     render();
   } else if (topic === 'e' && Array.isArray(m.buzz) && name && !editing) buzz(m.buzz.slice(0, 8).map((n) => Math.min(600, +n || 0)));
 }
@@ -171,6 +245,24 @@ function join() {
   $('name').blur(); keepAwake(); send(); render();
 }
 $('go').addEventListener('click', join);
+function setTray(picks) {
+  mine = { q: st.q.id, a: picks.join(','), ok: false };
+  try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+  snd.pop(); send(); render();
+}
+$('foods').addEventListener('click', (e) => {
+  const el = e.target.closest('.food');
+  if (!el || !st || st.k !== 'tray') return;
+  const i = +el.dataset.i, picks = mine.q === st.q.id ? toPicks(mine.a) : [];
+  if (picks.includes(i)) setTray(picks.filter((p) => p !== i));
+  else if (picks.length < st.q.slots) setTray([...picks, i]);
+});
+$('slots').addEventListener('click', (e) => {
+  const el = e.target.closest('div[data-s]');
+  if (!el || !st || st.k !== 'tray') return;
+  const picks = mine.q === st.q.id ? toPicks(mine.a) : [], k = +el.dataset.s;
+  if (k < picks.length) setTray(picks.filter((_, j) => j !== k));
+});
 $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
 $('who').addEventListener('click', () => { editing = true; $('name').value = name; render(); });
 $('opts').addEventListener('click', (e) => {
@@ -185,7 +277,7 @@ if (room) {
   net = link(room, { subs: ['s', 'e', 'k/' + id], onMsg, onStatus: render });
   // Keep trying until the game confirms it knows us and has our answer
   setInterval(() => {
-    if (name && !editing && alive() && (!helloOk || (mine.q && !mine.ok && st && st.k === 'vote' && st.q.id === mine.q))) send();
+    if (name && !editing && alive() && (!helloOk || (mine.q && !mine.ok && st && (st.k === 'vote' || st.k === 'tray') && st.q.id === mine.q))) send();
     render();
   }, 1300);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { net.wake(); keepAwake(); } });
