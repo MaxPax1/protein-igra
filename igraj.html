@@ -144,8 +144,12 @@ function onMsg(topic, m) {
   if (topic === 's') {
     if (typeof m.n !== 'number' || (st && m.n < st.n)) return;        // an older copy from a slower relay
     seen = performance.now();
+    if (Array.isArray(m.out) && m.out.includes(id)) {              // the presenter removed us: start again as a new player
+      mem.set('name', ''); mem.set('id', ''); mem.set('note', 'Upiši drugo ime.'); location.reload(); return;
+    }
     const fresh = !st || m.n !== st.n;
     if (m.v !== ses) { ses = m.v; helloOk = false; score = 0; mine = { q: 0, a: -1, ok: false }; }
+    if (m.sc) { helloOk = id in m.sc; if (helloOk) score = m.sc[id] || 0; }   // the game knows us, and this is our score
     if (!fresh) { render(); return; }
     const was = st; st = m;
     if (st.k === 'vote' && (!was || was.k !== 'vote' || was.q.id !== st.q.id)) { if (mine.q !== st.q.id) mine = { q: 0, a: -1, ok: false }; buzz([120, 70, 120]); }
@@ -153,7 +157,6 @@ function onMsg(topic, m) {
     if (!helloOk) send();
     render();
   } else if (topic === 'k/' + id) {
-    if (m.kick) { name = ''; mem.set('name', ''); editing = true; $('jerr').textContent = 'Upiši drugo ime.'; render(); return; }
     if (m.v !== ses) return;
     helloOk = true; score = m.score || 0;
     if (mine.q && m.q === mine.q && m.a === mine.a) mine.ok = true;
@@ -189,6 +192,7 @@ if (room) {
   keepAwake();
 }
 $('name').value = name;
+$('jerr').textContent = mem.get('note'); mem.set('note', '');
 render();
 </script>
 </body>
