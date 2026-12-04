@@ -10,7 +10,7 @@
   html, body { margin: 0; height: 100%; background: #0b141b; color: #f6f3ec; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
   main { display: none; min-height: 100dvh; box-sizing: border-box; padding: 5vh 6vw 17vw; flex-direction: column; justify-content: center; }
-  body[data-view="join"] #join, body[data-view="wait"] #wait, body[data-view="vote"] #vote, body[data-view="res"] #res, body[data-view="tray"] #tray { display: flex; }
+  body[data-view="join"] #join, body[data-view="wait"] #wait, body[data-view="vote"] #vote, body[data-view="res"] #res, body[data-view="tray"] #tray, body[data-view="tap"] #tap { display: flex; }
   h1 { margin: 0 0 .3em; font-size: 9vw; line-height: 1.1; color: #e8834a; }
   h2 { margin: 0 0 .5em; font-size: 7.4vw; line-height: 1.15; }
   p { margin: 0 0 1em; font-size: 4.6vw; line-height: 1.35; color: #b9c4cc; }
@@ -46,6 +46,12 @@
     line-height: 1.15; }
   .food u { display: block; text-decoration: none; font-size: 9.6vw; line-height: 1.2; }
   .food.used { opacity: .28; }
+  #tap { text-align: center; touch-action: manipulation; } #pq { font-size: 6.4vw; }
+  #pad { width: 68vw; height: 68vw; margin: 3vw auto 7vw; border-radius: 50%; background: #e8834a; color: #14232e; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; box-shadow: 0 3vw 0 #a3501f; }
+  #pad.hit { animation: hit .12s; } @keyframes hit { 40% { transform: translateY(2.2vw); box-shadow: 0 .8vw 0 #a3501f; } }
+  #pn { font-size: 24vw; font-weight: 900; line-height: 1; } #pad small { font-size: 5vw; font-weight: 800; }
+  #psub { color: #f6f3ec; font-weight: 700; }
   #tsent { margin: 1em 0 0; min-height: 1.4em; text-align: center; color: #8fd19e; font-weight: 700; font-size: 4.2vw; }
   footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 2.4vw; padding: 2.6vw 5vw calc(2.6vw + env(safe-area-inset-bottom));
     font-size: 3.8vw; color: #7f8d97; }
@@ -81,6 +87,12 @@
   <div id="slots"></div>
   <div id="foods"></div>
   <p id="tsent"></p>
+</main>
+<main id="tap">
+  <p class="tag" id="ptag"></p>
+  <h2 id="pq"></h2>
+  <div id="pad"><b id="pn">0</b><small>udaraca</small></div>
+  <p id="psub">Tapkaj bilo gdje, što brže možeš!</p>
 </main>
 <main id="res">
   <p class="tag" id="rtag"></p>
@@ -179,6 +191,17 @@ function render() {
       $('foods').innerHTML = st.q.foods.map((f, i) => `<div class="food${picks.includes(i) ? ' used' : ''}" data-i="${i}"><u>${f[0]}</u>${esc(f[1])}</div>`).join('');
     }
     $('tsent').textContent = picks.length < st.q.slots ? `Na pladnju: ${picks.length} / ${st.q.slots}` : mine.ok ? 'Poslano ✔ Možeš još mijenjati.' : 'Šaljem…';
+  } else if (st.k === 'tap') {
+    view = 'tap';
+    $('ptag').textContent = st.q.tag; $('pq').textContent = st.q.text;
+    $('pn').textContent = mine.q === st.q.id ? mine.a : 0;
+  } else if (st.k === 'tapres') {
+    view = 'res';
+    const r = st.r && st.r[id], hits = (k) => k + (k % 10 === 1 && k % 100 !== 11 ? ' udarac' : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? ' udarca' : ' udaraca');
+    $('res').className = r && r[1] ? 'good' : ''; $('rlist').innerHTML = '';
+    $('rtag').textContent = st.q.tag;
+    $('rmain').textContent = r ? hits(r[0]) : 'Pobjeda!';
+    $('rsub').textContent = r ? (r[1] ? '+' + r[1] + (r[1] === 1 ? ' bod' : ' boda') : 'Sljedeći put brže!') : 'Bruno je pao.';
   } else if (st.k === 'tres') {
     view = 'res';
     const picks = mine.q === st.q.id ? toPicks(mine.a) : [], sum = st.r && id in st.r ? st.r[id] : -1, ok = sum >= st.goal;
@@ -216,12 +239,16 @@ function onMsg(topic, m) {
     if (m.sc) { helloOk = id in m.sc; if (helloOk) score = m.sc[id] || 0; }   // the game knows us, and this is our score
     if (!fresh) { render(); return; }
     const was = st; st = m;
-    if ((st.k === 'vote' || st.k === 'tray') && (!was || was.k !== st.k || was.q.id !== st.q.id)) { if (mine.q !== st.q.id) mine = { q: 0, a: -1, ok: false }; buzz([120, 70, 120]); snd.pop(); }
+    if ((st.k === 'vote' || st.k === 'tray' || st.k === 'tap') && (!was || was.k !== st.k || was.q.id !== st.q.id)) { if (mine.q !== st.q.id) mine = { q: 0, a: -1, ok: false }; buzz([120, 70, 120]); snd.pop(); }
     if (st.k === 'result' && was && was.k === 'vote') {
       const my = mine.q === st.q.id ? mine.a : -1;
       if (!st.q.quiz) buzz(my === st.win ? [60, 50, 60] : [200]);
       else if (my === st.correct) { buzz([60, 50, 60, 50, 200]); snd.right(); }
       else { buzz([500]); if (my >= 0) snd.wrong(); }
+    }
+    if (st.k === 'tapres' && was && was.k === 'tap') {
+      const r = st.r && st.r[id];
+      if (r && r[1]) { buzz([60, 50, 60, 50, 200]); snd.right(); } else buzz([300]);
     }
     if (st.k === 'tres' && was && was.k === 'tray') {
       const sum = st.r && id in st.r ? st.r[id] : -1;
@@ -263,6 +290,18 @@ $('slots').addEventListener('click', (e) => {
   const picks = mine.q === st.q.id ? toPicks(mine.a) : [], k = +el.dataset.s;
   if (k < picks.length) setTray(picks.filter((_, j) => j !== k));
 });
+// The fight: every tap counts. The number so far is sent a few times a second, and the game keeps the biggest one it heard.
+let tapT = 0;
+$('tap').addEventListener('pointerdown', (e) => {
+  if (!st || st.k !== 'tap') return;
+  e.preventDefault();
+  mine = { q: st.q.id, a: (mine.q === st.q.id ? mine.a : 0) + 1, ok: false };
+  $('pn').textContent = mine.a;
+  const pad = $('pad'); pad.classList.remove('hit'); void pad.offsetWidth; pad.classList.add('hit');
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
+  tone(300 + (mine.a % 8) * 40, 180, 0.07, 0.2, 'square', 0);
+  if (!tapT) tapT = setTimeout(() => { tapT = 0; send(); }, 350);
+});
 $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
 $('who').addEventListener('click', () => { editing = true; $('name').value = name; render(); });
 $('opts').addEventListener('click', (e) => {
@@ -277,7 +316,7 @@ if (room) {
   net = link(room, { subs: ['s', 'e', 'k/' + id], onMsg, onStatus: render });
   // Keep trying until the game confirms it knows us and has our answer
   setInterval(() => {
-    if (name && !editing && alive() && (!helloOk || (mine.q && !mine.ok && st && (st.k === 'vote' || st.k === 'tray') && st.q.id === mine.q))) send();
+    if (name && !editing && alive() && (!helloOk || (mine.q && !mine.ok && st && (st.k === 'vote' || st.k === 'tray' || st.k === 'tap') && st.q.id === mine.q))) send();
     render();
   }, 1300);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { net.wake(); keepAwake(); } });
