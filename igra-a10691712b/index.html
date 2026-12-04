@@ -359,6 +359,11 @@
   .lchips.calm span { border-color: #2f6f7e; color: #2f6f7e; }
   .lbig { margin: 0; font-size: 46px; font-weight: 900; line-height: 1.2; } .lbig b { color: #d2622a; }
   .lchain { display: flex; align-items: center; gap: 14px; margin: 0 0 4px; font-size: 32px; font-weight: 800; }
+  .lchain.wrap { flex-wrap: wrap; row-gap: 12px; font-size: 28px; gap: 10px; } .lchain.wrap i { font-size: 32px; } .lchain small { font-size: 22px; color: #c0392b; font-weight: 700; }
+  .urea2 { display: flex; align-items: center; gap: 40px; } .urea2 > div:first-child { flex: 1; }
+  .ureq { margin: 4px 0 8px; font-size: 46px; font-weight: 800; color: #14232e; white-space: nowrap; }
+  .ustr { flex: none; display: flex; flex-direction: column; align-items: center; padding: 14px 34px 16px; background: #fff; border: 3px solid #ded6c4; border-radius: 18px; font-size: 44px; font-weight: 800; line-height: 1.05; }
+  .ustr .o { color: #d2622a; } .ustr .bd { font-size: 34px; color: #4b5d69; } .ustr .row b { color: #2f6f7e; } .ustr small { margin-top: 10px; font-size: 22px; font-weight: 600; color: #4b5d69; }
   .lchain span { padding: 6px 20px 9px; border-radius: 14px; background: #fff; border: 3px solid #ded6c4; } .lchain i { font-style: normal; color: #d2622a; font-size: 40px; }
   .lchain span.w { border-color: #2f6f7e; background: #dff0f4; }
   .lrows { margin: 0; padding: 0; list-style: none; }
@@ -616,7 +621,7 @@
   #ls2 .lgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } #ls2 .lgrid div { min-height: 196px; padding: 12px 18px; gap: 14px; } #ls2 .lgrid u { font-size: 84px; } #ls2 .lc { padding: 24px 30px 30px; }
   #ls2 .lgrid span { font-size: 32px; } #ls2 .lgrid b { font-size: 50px; }
   #lwc, #lhw, #lw2, #lh1 { gap: 28px; } #lwc .lc, #lhw .lc { padding: 36px 44px 42px; } #lwc .lbig, #lhw .lbig { font-size: 64px; } #lwc .lc .sm, #lhw .lc .sm { font-size: 38px; }
-  #lwc .sl-cert span { font-size: 58px; padding: 16px 40px 22px; } #lhw .lchain { font-size: 50px; margin-top: 10px; } #lhw .lc h3 { font-size: 44px; }
+  #lwc .sl-cert span { font-size: 58px; padding: 16px 40px 22px; } #lhw .lc h3, #lhu .lc h3 { font-size: 36px; } .ls.wide .lchain.wrap { font-size: 34px; gap: 12px; } .ls.wide .lchain.wrap span { padding: 7px 20px 10px; } .ls.wide .lchain.wrap i { font-size: 36px; }
   #lw2 .lc td { padding-top: 22px; padding-bottom: 23px; } #lw2 .lc { padding: 24px 30px 28px; } #lw2 .lbig { font-size: 56px; }
   #lh2 { gap: 16px; padding-top: 164px; } #lh2 .lc { padding: 14px 30px 18px; } #lh2 .lc h3 { margin-bottom: 6px; } #lh2 .lbars { gap: 5px 18px; font-size: 30px; } #lh2 .lbars i { height: 33px; } #lh2 .lbars i em { line-height: 33px; }
   #lh2 .leq.tight span { padding: 6px 18px 8px; font-size: 38px; } #lh2 .leq .pr { font-size: 38px !important; } #lh2 .lbig { font-size: 40px; } #lh2 .lsrc { bottom: 8px; font-size: 19px; }
@@ -858,7 +863,7 @@
   </section>
 
   <section class="ls flow wide" id="lh1">
-    <p class="ltag">Bolnica · 1 / 3</p>
+    <p class="ltag">Bolnica · 1 / 4</p>
     <h1>Što mu je nedostajalo?</h1>
     <div class="lc">
       <h3>Četiri dana samo praha<small>4 mjerice na dan</small></h3>
@@ -873,18 +878,34 @@
     <div class="lc"><p class="lbig">Prah je <b>dodatak prehrani</b>, a ne zamjena za hranu.</p></div>
     <p class="lsrc">Energija: deklaracija Sportness Whey Protein, 366 kcal na 100 g praha.</p>
   </section>
+  <section class="ls flow wide" id="lhu">
+    <p class="ltag">Bolnica · 2 / 4</p>
+    <h1>Što je urea?</h1>
+    <div class="lc">
+      <h3>Višak proteina tijelo ne može spremiti, pa ga jetra razgradi</h3>
+      <p class="lchain wrap"><span>proteini</span><i>→</i><span>aminokiseline</span><i>→</i><span>jetra skida –NH₂</span><i>→</i><span>NH₃ amonijak<small> otrovan</small></span><i>→</i><span class="w">urea</span></p>
+    </div>
+    <div class="lc urea2">
+      <div><h3>Jetra od amonijaka radi ureu</h3><p class="ureq">2 NH₃ + CO₂ → CO(NH₂)₂ + H₂O</p><p class="sm">Urea je puno manje otrovna i dobro se otapa u vodi, pa je krv nosi do bubrega.</p></div>
+      <div class="ustr"><span class="o">O</span><span class="bd">‖</span><span class="row"><b>H₂N</b> – C – <b>NH₂</b></span><small>urea, CO(NH₂)₂</small></div>
+    </div>
+    <div class="lc"><p class="lbig">Ostatak aminokiseline, ugljikov kostur, tijelo potroši kao <b>energiju</b> ili od njega napravi glukozu ili mast.</p></div>
+  </section>
   <section class="ls flow wide" id="lhw">
-    <p class="ltag">Bolnica · 2 / 3</p>
+    <p class="ltag">Bolnica · 3 / 4</p>
     <h1>Bubrezi i voda</h1>
     <div class="lc">
-      <h3>Što tijelo radi s proteinima koje ne ugradi</h3>
-      <p class="lchain"><span>aminokiseline</span><i>→</i><span>dušik</span><i>→</i><span>urea</span><i>→</i><span>bubrezi</span><i>→</i><span class="w">voda je iznosi</span></p>
+      <h3>Bubrezi filtriraju krv i izbacuju ureu otopljenu u vodi</h3>
+      <p class="lchain wrap"><span>urea u krvi</span><i>→</i><span>bubrezi</span><i>→</i><span>otopi se u vodi</span><i>→</i><span class="w">mokraća</span></p>
     </div>
-    <div class="lc"><p class="lbig">Zdravi bubrezi su sigurni.</p><p class="sm">Pojačan unos proteina ne oštećuje zdrave bubrege.</p></div>
-    <div class="lc"><p class="lbig">Više proteina znači više ureje, zato <b>pij više vode</b>.</p></div>
+    <div class="lc">
+      <h3>Zašto češće na WC?</h3>
+      <p class="lchain wrap"><span>više proteina</span><i>→</i><span>više uree</span><i>→</i><span>treba više vode</span><i>→</i><span class="w">češće na WC i veća žeđ</span></p>
+    </div>
+    <div class="lc"><p class="lbig">Zdravi bubrezi su sigurni, ali uz više proteina <b>pij više vode</b>.</p><p class="sm">Bubrezi samo rade malo više, to nije oštećenje. Bez dovoljno vode dehidriraš se. Tko već ima bolest bubrega, proteine ograničava po savjetu liječnika.</p></div>
   </section>
   <section class="ls flow wide" id="lh2">
-    <p class="ltag">Bolnica · 3 / 3</p>
+    <p class="ltag">Bolnica · 4 / 4</p>
     <h1>Zašto platiti više?</h1>
     <div class="lc">
       <h3>Ista 24 g proteina</h3>
@@ -3272,7 +3293,7 @@ function showLesson() {
 }
 // ids: the slides to show, in order. full: the slide covers the whole picture (otherwise the right edge of the scene stays visible).
 // Some slides were split in two; whoever asks for the first one gets both. Slides that no longer exist are skipped.
-const SLD_MORE = { lw1: ['lw1', 'lwc'], lh1: ['lh1', 'lhw'] };
+const SLD_MORE = { lw1: ['lw1', 'lwc'], lh1: ['lh1', 'lhu', 'lhw'] };
 function runLesson(ids = ['ls1', 'ls2', 'ls3'], o = {}) {
   ids = ids.flatMap((id) => SLD_MORE[id] || [id]).filter((id) => $(id));
   return new Promise((resolve) => {
