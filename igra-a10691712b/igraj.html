@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b141b">
+<meta name="robots" content="noindex">
+<title>Igra</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b141b; color: #f6f3ec; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+  main { display: none; min-height: 100dvh; box-sizing: border-box; padding: 5vh 6vw 17vw; flex-direction: column; justify-content: center; }
+  body[data-view="join"] #join, body[data-view="wait"] #wait, body[data-view="vote"] #vote, body[data-view="res"] #res, body[data-view="tray"] #tray, body[data-view="tap"] #tap { display: flex; }
+  h1 { margin: 0 0 .3em; font-size: 9vw; line-height: 1.1; color: #e8834a; }
+  h2 { margin: 0 0 .5em; font-size: 7.4vw; line-height: 1.15; }
+  p { margin: 0 0 1em; font-size: 4.6vw; line-height: 1.35; color: #b9c4cc; }
+  input { width: 100%; box-sizing: border-box; padding: .7em .8em; border-radius: 3vw; border: .6vw solid #33495a; background: #14232e; color: #f6f3ec;
+    font: inherit; font-size: 6.4vw; font-weight: 700; outline: none; user-select: text; -webkit-user-select: text; }
+  input:focus { border-color: #e8834a; }
+  button { margin-top: 4vw; width: 100%; padding: .75em; border: 0; border-radius: 3vw; background: #e8834a; color: #14232e; font: inherit; font-size: 6.4vw;
+    font-weight: 800; }
+  button:active { transform: scale(.98); }
+  #jerr { margin-top: 1em; color: #e0685a; min-height: 1.4em; }
+  #wait { text-align: center; } #wait h2 { font-size: 9vw; color: #33495a; } #wait p { color: #4b5d69; }
+  #wait.lost h2 { color: #e8834a; }
+  .tag { margin: 0 0 .4em; color: #e8834a; font-weight: 800; letter-spacing: .16em; font-size: 3.6vw; }
+  #q { font-size: 6vw; }
+  .opt { display: flex; align-items: center; gap: 4vw; margin-top: 3.2vw; padding: 3.6vw 4vw; border-radius: 3.4vw; background: #1d2f3b; border: .7vw solid #33495a;
+    font-size: 5vw; font-weight: 600; line-height: 1.2; }
+  .opt b { flex: none; width: 2em; height: 2em; border-radius: 50%; background: #e8834a; color: #14232e; display: flex; align-items: center;
+    justify-content: center; font-weight: 800; }
+  .opt.mine { border-color: #f6f3ec; background: #2b4657; }
+  #sent { margin: 1em 0 0; min-height: 1.4em; text-align: center; color: #8fd19e; font-weight: 700; font-size: 4.2vw; }
+  #res { text-align: center; } #res h2 { font-size: 11vw; }
+  #res.good h2 { color: #8fd19e; } #res.bad h2 { color: #e0685a; }
+  #rsub { font-size: 5.4vw; color: #f6f3ec; }
+  #rlist { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vw; }
+  #rlist span { padding: 1.2vw 2.6vw 1.6vw; border-radius: 2.6vw; background: #1d2f3b; font-size: 7vw; line-height: 1.1; }
+  #rlist small { display: block; font-size: 3.4vw; font-weight: 800; color: #e8834a; }
+  #tq { font-size: 6.4vw; margin-bottom: .1em; } #tsub { margin-bottom: .5em; font-size: 4.4vw; font-weight: 800; color: #e8834a; min-height: 1.3em; }
+  #tray { text-align: center; }
+  #scard { margin: 0 auto; width: 70vw; padding: 5vw 2vw 6vw; border-radius: 6vw; background: #f6f3ec; color: #14232e; box-shadow: 0 2vw 0 #b9c4cc; }
+  #scard.in { animation: scin .28s cubic-bezier(.2, 1.3, .4, 1); }
+  @keyframes scin { from { transform: translateX(60vw) rotate(14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  #semo { display: block; text-decoration: none; font-size: 30vw; line-height: 1.15; } #sname { display: block; font-size: 8vw; font-weight: 800; } #sport { font-size: 4.6vw; color: #4b5d69; font-weight: 600; }
+  #sbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4vw; margin-top: 7vw; touch-action: manipulation; }
+  .sb { padding: 5vw 1vw 5.6vw; border-radius: 5vw; font-size: 5vw; font-weight: 800; line-height: 1.15; color: #f6f3ec; background: #2f6b47; box-shadow: 0 1.6vw 0 #1d4a30; }
+  .sb.no { background: #5a646b; box-shadow: 0 1.6vw 0 #3b444a; } .sb u { display: block; text-decoration: none; font-size: 12vw; line-height: 1.1; } .sb:active { transform: translateY(1.2vw); box-shadow: none; }
+  #tray.done #scard, #tray.done #sbtns { display: none; }
+  #sdone { display: none; grid-template-columns: 1fr 1fr; gap: 3vw; } #tray.done #sdone { display: grid; }
+  .sg { padding: 2.4vw 2vw 3vw; border-radius: 4vw; background: #2f6b47; min-height: 44vw; } .sg.g0 { background: #5a646b; } .sg b { display: block; margin-bottom: 1.4vw; font-size: 4.4vw; }
+  .sg span { display: inline-block; font-size: 12vw; line-height: 1.2; }
+  #rlist span.ok { box-shadow: 0 0 0 .7vw #8fd19e; } #rlist span.no { box-shadow: 0 0 0 .7vw #e0685a; }
+  #tap { text-align: center; touch-action: manipulation; } #pq { font-size: 6.4vw; }
+  #pad { width: 68vw; height: 68vw; margin: 3vw auto 7vw; border-radius: 50%; background: #e8834a; color: #14232e; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; box-shadow: 0 3vw 0 #a3501f; }
+  #pad.hit { animation: hit .12s; } @keyframes hit { 40% { transform: translateY(2.2vw); box-shadow: 0 .8vw 0 #a3501f; } }
+  #pn { font-size: 24vw; font-weight: 900; line-height: 1; } #pad small { font-size: 5vw; font-weight: 800; }
+  #psub { color: #f6f3ec; font-weight: 700; }
+  body[data-view="hold"] #hold { display: flex; }
+  #hold { text-align: center; touch-action: none; -webkit-touch-callout: none; } #hq { font-size: 5.6vw; }
+  #hpad { position: relative; flex: 1; min-height: 84vw; max-height: 62dvh; margin: 3vw 0 2vw; border-radius: 6vw; background: #14232e; border: .7vw solid #33495a; overflow: hidden; touch-action: none; }
+  #hdot, #hring { position: absolute; left: 50%; top: 56%; border-radius: 50%; box-sizing: border-box; pointer-events: none; transform: translate(-50%, -50%); }
+  #hdot { width: 22vw; height: 22vw; background: rgba(232,131,74,.22); border: .6vw dashed #f6f3ec; }
+  #hpad.down #hdot { background: #e8834a; border-style: solid; }
+  #hring { width: 74vw; height: 74vw; border: 2.4vw solid #e8834a; }
+  #hpad.top #hring { border-color: #8fd19e; } #hpad.top #hdot { background: #8fd19e; }
+  #hcue { position: absolute; left: 0; right: 0; top: 4vw; font-size: 11vw; font-weight: 900; font-style: italic; color: #ffe14a; pointer-events: none; }
+  #hcue.rel { color: #8fd19e; }
+  #hrep { position: absolute; left: 0; right: 0; bottom: 3.5vw; font-size: 5vw; font-weight: 800; color: #f6f3ec; pointer-events: none; }
+  #tsent { margin: 1em 0 0; min-height: 1.4em; text-align: center; color: #8fd19e; font-weight: 700; font-size: 4.2vw; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 2.4vw; padding: 2.6vw 5vw calc(2.6vw + env(safe-area-inset-bottom));
+    font-size: 3.8vw; color: #7f8d97; }
+  #dot { width: 2.4vw; height: 2.4vw; border-radius: 50%; background: #e0685a; } #dot.on { background: #4fa468; }
+  #who { flex: 1; text-decoration: underline; text-decoration-color: #33495a; } #pts { font-weight: 800; color: #e8834a; }
+  #flash { position: fixed; inset: 0; background: #e8834a; opacity: 0; pointer-events: none; }
+  #flash.go { animation: flash .5s ease-out; }
+  @keyframes flash { from { opacity: .75; } to { opacity: 0; } }
+</style>
+</head>
+<body data-view="wait">
+<main id="join">
+  <h1>Uđi u igru</h1>
+  <p>Upiši ime. Vidjet će se na platnu.</p>
+  <input id="name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Tvoje ime">
+  <button id="go">Uđi</button>
+  <p id="jerr"></p>
+</main>
+<main id="wait">
+  <h2 id="wmsg">Gledaj u platno</h2>
+  <p id="wsub"></p>
+</main>
+<main id="vote">
+  <p class="tag" id="tag"></p>
+  <h2 id="q"></h2>
+  <div id="opts"></div>
+  <p id="sent"></p>
+</main>
+<main id="tray">
+  <p class="tag" id="ttag"></p>
+  <h2 id="tq"></h2>
+  <p id="tsub"></p>
+  <div id="scard"><u id="semo"></u><b id="sname"></b><small id="sport"></small></div>
+  <div id="sbtns"><div class="sb yes" data-g="1"><u>💪</u>PUNO<br>proteina</div><div class="sb no" data-g="0"><u>🤏</u>JEDVA<br>ima</div></div>
+  <div id="sdone"></div>
+  <p id="tsent"></p>
+</main>
+<main id="tap">
+  <p class="tag" id="ptag"></p>
+  <h2 id="pq"></h2>
+  <div id="pad"><b id="pn">0</b><small>udaraca</small></div>
+  <p id="psub">Tapkaj bilo gdje, što brže možeš!</p>
+</main>
+<main id="hold">
+  <p class="tag" id="htag"></p>
+  <h2 id="hq"></h2>
+  <div id="hpad"><div id="hring"></div><div id="hdot"></div><div id="hcue"></div><div id="hrep"></div></div>
+</main>
+<main id="res">
+  <p class="tag" id="rtag"></p>
+  <h2 id="rmain"></h2>
+  <p id="rsub"></p>
+  <div id="rlist"></div>
+</main>
+<footer><span id="dot"></span><span id="who"></span><span id="pts"></span></footer>
+<div id="flash"></div>
+
+<script type="module">
+import { link, randomId } from './lib/net.js?v=3';
+
+const $ = (id) => document.getElementById(id);
+// What the phone remembers, so closing the page or locking the phone does not log you out
+const mem = {
+  get(k) { try { return localStorage.getItem('pg_' + k) || ''; } catch (e) { return ''; } },
+  set(k, v) { try { v ? localStorage.setItem('pg_' + k, v) : localStorage.removeItem('pg_' + k); } catch (e) {} },
+};
+const room = (location.hash.slice(1) || mem.get('room')).replace(/[^a-z0-9]/g, '').slice(0, 12);
+if (room) mem.set('room', room);
+const id = mem.get('id') || randomId(10);
+mem.set('id', id);
+let name = mem.get('name');
+let st = null;            // the last state the game sent
+let seen = -1e9;          // when we last heard from the game
+let ses = 0, score = 0, helloOk = false, greeted = false;
+let mine = { q: 0, a: -1, ok: false };   // my answer to the current question
+let editing = !name;
+let net = null;
+
+const toPicks = (a) => (typeof a === 'string' && a ? a.split(',').map(Number) : []);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const alive = () => performance.now() - seen < 12000;
+function buzz(pattern) {
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');   // phones that cannot vibrate flash instead
+}
+// Sounds made on the phone itself: the whole class hears who got it right
+let ac = null;
+function unlock() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';   // iPhone: play even with the silent switch on
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume();
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', unlock, { passive: true });
+document.addEventListener('touchend', unlock, { passive: true });
+function tone(f0, f1, dur, vol, type, delay) {
+  if (!ac || ac.state !== 'running') return;
+  const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+const snd = {
+  right() { [[1319, 0], [1760, 0.13], [1319, 0.36], [1760, 0.49]].forEach(([f, d]) => { tone(f, f, 0.5, 0.5, 'sine', d); tone(f * 2, f * 2, 0.35, 0.18, 'sine', d); }); },
+  wrong() { tone(196, 185, 0.32, 0.4, 'sawtooth', 0); tone(139, 98, 0.75, 0.4, 'sawtooth', 0.36); },
+  pop() { tone(880, 1320, 0.09, 0.25, 'triangle', 0); },
+};
+function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} }
+
+function send() {
+  if (!net || !name || !ses) return;
+  const m = { v: ses, id, name };
+  if (mine.q) { m.q = mine.q; m.a = mine.a; }
+  net.send('a/' + id, m);
+}
+
+function render() {
+  $('who').textContent = name && !editing ? name : '';
+  $('pts').textContent = name && score ? score + (score === 1 ? ' bod' : score < 5 ? ' boda' : ' bodova') : '';
+  $('dot').classList.toggle('on', !!net && net.open > 0 && alive());
+  let view = 'wait';
+  $('wait').classList.remove('lost');
+  if (!room) { $('wmsg').textContent = 'Skeniraj kod s platna'; $('wsub').textContent = ''; }
+  else if (editing) view = 'join';
+  else if (!st || !alive()) { $('wait').classList.add('lost'); $('wmsg').textContent = 'Spajam se…'; $('wsub').textContent = 'Ako potraje, provjeri internet.'; }
+  else if (st.k === 'vote') {
+    view = 'vote';
+    $('tag').textContent = st.q.tag; $('q').textContent = st.q.text;
+    const my = mine.q === st.q.id ? mine.a : -1;
+    if ($('opts').dataset.key !== st.q.id + ':' + my) {       // rebuilt only when something changed, so a tap is never lost
+      $('opts').dataset.key = st.q.id + ':' + my;
+      $('opts').innerHTML = st.q.opts.map((t, i) => `<div class="opt${i === my ? ' mine' : ''}" data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(t)}</span></div>`).join('');
+    }
+    $('sent').textContent = my < 0 ? '' : mine.ok ? 'Poslano ✔ Možeš još promijeniti.' : 'Šaljem…';
+  } else if (st.k === 'tray') {      // sorting: one food at a time, two buttons. My answer is a string of 0 and 1, one per food so far.
+    view = 'tray';
+    const a = sortMine(), items = st.q.items || [], k = a.length, done = k >= items.length;
+    $('ttag').textContent = st.q.tag; $('tq').textContent = st.q.text;
+    $('tsub').textContent = done ? 'Gotovo!' : (k + 1) + ' / ' + items.length;
+    if ($('tray').dataset.key !== st.q.id + ':' + a) {
+      $('tray').dataset.key = st.q.id + ':' + a;
+      $('tray').classList.toggle('done', done);
+      if (!done) {
+        $('semo').textContent = items[k][0]; $('sname').textContent = items[k][1]; $('sport').textContent = items[k][2] || '';
+        const c = $('scard'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+      }
+      $('sdone').innerHTML = done ? [1, 0].map((g) => `<div class="sg g${g}"><b>${g ? 'Puno proteina' : 'Jedva ima'}</b>${items.map((f, i) => (a[i] === String(g) ? `<span>${esc(f[0])}</span>` : '')).join('')}</div>`).join('') : '';
+    }
+    $('tsent').textContent = !done ? '' : mine.ok ? 'Poslano ✔ Gledaj u platno.' : 'Šaljem…';
+  } else if (st.k === 'tap') {
+    view = 'tap';
+    $('ptag').textContent = st.q.tag; $('pq').textContent = st.q.text;
+    $('pn').textContent = mine.q === st.q.id ? mine.a : 0;
+  } else if (st.k === 'hold') {
+    view = 'hold';
+    if (holdQ !== st.q.id) { holdQ = st.q.id; holdR = 0; holdDown = false; buzz([120, 70, 120]); snd.pop(); }
+    $('htag').textContent = st.q.tag; $('hq').textContent = st.q.text;
+    $('hrep').textContent = 'Ponavljanje ' + Math.min(st.q.n + 1, st.q.reps) + ' / ' + st.q.reps;
+    if (!holdRaf) { holdT = performance.now(); holdRaf = requestAnimationFrame(holdFrame); }
+  } else if (st.k === 'holdres') {
+    view = 'res';
+    const r = st.r && st.r[id];
+    $('res').className = r && r[1] ? 'good' : ''; $('rlist').innerHTML = '';
+    $('rtag').textContent = st.q.tag;
+    $('rmain').textContent = r ? r[0] + ' / 3 ponavljanja' : 'Bench gotov';
+    $('rsub').textContent = r ? (r[1] ? '+1 bod' : 'Sljedeći put drži s ekipom!') : '';
+  } else if (st.k === 'tapres') {
+    view = 'res';
+    const r = st.r && st.r[id], hits = (k) => k + (k % 10 === 1 && k % 100 !== 11 ? ' udarac' : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? ' udarca' : ' udaraca');
+    $('res').className = r && r[1] ? 'good' : ''; $('rlist').innerHTML = '';
+    $('rtag').textContent = st.q.tag;
+    $('rmain').textContent = r ? hits(r[0]) : 'Pobjeda!';
+    $('rsub').textContent = r ? (r[1] ? '+' + r[1] + (r[1] === 1 ? ' bod' : ' boda') : 'Sljedeći put brže!') : 'Bruno je pao.';
+  } else if (st.k === 'tres') {
+    view = 'res';
+    const a = sortMine(), r = st.r && st.r[id], items = st.q.items || [];
+    $('res').className = r && r[1] ? 'good' : r ? 'bad' : '';
+    $('rtag').textContent = st.q.tag;
+    $('rmain').textContent = r ? r[0] + ' / ' + items.length : 'Bez odgovora';
+    $('rsub').textContent = r ? (r[1] ? '+' + r[1] + (r[1] === 1 ? ' bod' : ' boda') : 'Grami su na platnu.') : 'Odgovor je na platnu.';
+    $('rlist').innerHTML = items.map((f, i) => `<span class="${a[i] === undefined ? '' : a[i] === st.t[i] ? 'ok' : 'no'}">${esc(f[0])}<small>${st.g[i]} g</small></span>`).join('');
+  } else if (st.k === 'result') {
+    view = 'res';
+    const my = mine.q === st.q.id ? mine.a : -1, L = (i) => 'ABCD'[i] + ' · ' + st.q.opts[i];
+    $('res').className = ''; $('rlist').innerHTML = '';
+    $('rtag').textContent = st.q.tag;
+    if (st.q.quiz) {
+      $('res').className = my === st.correct ? 'good' : 'bad';
+      $('rmain').textContent = my === st.correct ? 'Točno!' : my < 0 ? 'Bez odgovora' : 'Netočno';
+      $('rsub').textContent = 'Točan odgovor: ' + L(st.correct);
+    } else {
+      $('rmain').textContent = 'Razred je odabrao';
+      $('rsub').textContent = L(st.win);
+    }
+  } else { $('wmsg').textContent = 'Gledaj u platno'; $('wsub').textContent = name ? 'Bok, ' + name + '! Javit ću se kad zatrebaš.' : ''; }
+  document.body.dataset.view = view;
+}
+
+function onMsg(topic, m) {
+  if (topic === 's') {
+    if (typeof m.n !== 'number' || (st && m.n < st.n)) return;        // an older copy from a slower relay
+    seen = performance.now();
+    if (Array.isArray(m.out) && m.out.includes(id)) {              // the presenter removed us: start again as a new player
+      mem.set('name', ''); mem.set('id', ''); mem.set('note', 'Upiši drugo ime.'); location.reload(); return;
+    }
+    const fresh = !st || m.n !== st.n;
+    if (m.v !== ses) { ses = m.v; helloOk = false; score = 0; mine = { q: 0, a: -1, ok: false }; }
+    if (m.sc) { helloOk = id in m.sc; if (helloOk) score = m.sc[id] || 0; }   // the game knows us, and this is our score
+    if (!fresh) { render(); return; }
+    const was = st; st = m;
+    if ((st.k === 'vote' || st.k === 'tray' || st.k === 'tap') && (!was || was.k !== st.k || was.q.id !== st.q.id)) { if (mine.q !== st.q.id) mine = { q: 0, a: -1, ok: false }; buzz([120, 70, 120]); snd.pop(); }
+    if (st.k === 'result' && was && was.k === 'vote') {
+      const my = mine.q === st.q.id ? mine.a : -1;
+      if (!st.q.quiz) buzz(my === st.win ? [60, 50, 60] : [200]);
+      else if (my === st.correct) { buzz([60, 50, 60, 50, 200]); snd.right(); }
+      else { buzz([500]); if (my >= 0) snd.wrong(); }
+    }
+    if (st.k === 'tapres' && was && was.k === 'tap') {
+      const r = st.r && st.r[id];
+      if (r && r[1]) { buzz([60, 50, 60, 50, 200]); snd.right(); } else buzz([300]);
+    }
+    if (st.k === 'tres' && was && was.k === 'tray') {
+      const r = st.r && st.r[id];
+      if (r && r[1]) { buzz([60, 50, 60, 50, 200]); snd.right(); } else { buzz([500]); if (r) snd.wrong(); }
+    }
+    if (!helloOk || !greeted) { greeted = true; send(); }   // the first hello after opening the page also brings back my answer
+    render();
+  } else if (topic === 'k/' + id) {
+    if (m.v !== ses) return;
+    helloOk = true; score = m.score || 0;
+    if (mine.q && m.q === mine.q && m.a === mine.a) mine.ok = true;
+    else if (!mine.q && st && st.q && m.q === st.q.id && m.a !== -1 && m.a !== undefined) mine = { q: m.q, a: m.a, ok: true };   // the page was reopened: the game still has my answer
+    render();
+  } else if (topic === 'e' && Array.isArray(m.buzz) && name && !editing) buzz(m.buzz.slice(0, 8).map((n) => Math.min(600, +n || 0)));
+}
+
+function join() {
+  const n = $('name').value.replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  if (!n) { $('jerr').textContent = 'Upiši ime.'; return; }
+  name = n; mem.set('name', n); editing = false; helloOk = false; $('jerr').textContent = '';
+  $('name').blur(); keepAwake(); send(); render();
+}
+$('go').addEventListener('click', join);
+const sortMine = () => (st && st.q && mine.q === st.q.id && typeof mine.a === 'string' ? mine.a : '');
+$('sbtns').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-g]');
+  if (!el || !st || st.k !== 'tray') return;
+  const a = sortMine();
+  if (a.length >= (st.q.items || []).length) return;
+  mine = { q: st.q.id, a: a + el.dataset.g, ok: false };
+  try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+  snd.pop(); send(); render();
+});
+// The fight: every tap counts. The number so far is sent a few times a second, and the game keeps the biggest one it heard.
+let tapT = 0, tapSent = -1;
+$('tap').addEventListener('pointerdown', (e) => {
+  if (!st || st.k !== 'tap') return;
+  e.preventDefault();
+  mine = { q: st.q.id, a: (mine.q === st.q.id ? mine.a : 0) + 1, ok: false };
+  $('pn').textContent = mine.a;
+  const pad = $('pad'); pad.classList.remove('hit'); void pad.offsetWidth; pad.classList.add('hit');
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
+  tone(300 + (mine.a % 8) * 40, 180, 0.07, 0.2, 'square', 0);
+  // The first tap goes out at once, the rest about eight times a second
+  if (!tapT) { tapSent = mine.a; send(); tapT = setTimeout(() => { tapT = 0; if (st && st.k === 'tap' && mine.a !== tapSent) { tapSent = mine.a; send(); } }, 120); }
+});
+// The bench: hold to push the bar up, let go at the top. The ring is drawn here, from the time one rep takes, so a slow
+// network cannot make it stutter. The game only hears a number that grows with every press and release (odd: the finger is down).
+let holdDown = false, holdR = 0, holdT = 0, holdSent = 0, holdQ = 0, holdRaf = 0;
+function holdSet(down) {
+  if (!st || st.k !== 'hold') return;
+  const a = mine.q === st.q.id && mine.a > 0 ? mine.a : 0;
+  holdDown = down; $('hpad').classList.toggle('down', down);
+  if ((a % 2 === 1) !== down) { mine = { q: st.q.id, a: a + 1, ok: false }; holdSent = performance.now(); send(); }
+}
+function holdAt(e) {
+  const r = $('hpad').getBoundingClientRect();
+  for (const el of [$('hring'), $('hdot')]) { el.style.left = (e.clientX - r.left) + 'px'; el.style.top = (e.clientY - r.top) + 'px'; }
+}
+function holdFrame(now) {
+  holdRaf = 0;
+  if (!st || st.k !== 'hold') { holdDown = false; return; }
+  const dt = Math.min(0.1, (now - holdT) / 1000 || 0), was = holdR, down = st.q.ph === 'down';
+  holdT = now;
+  holdR = Math.max(0, Math.min(1, holdR + (holdDown ? dt / (st.q.up || 3) : -dt / 0.8)));
+  const d = 74 - 52 * holdR;                                  // the ring closes in on the finger on the way up
+  $('hring').style.width = $('hring').style.height = d + 'vw';
+  $('hpad').classList.toggle('top', holdR >= 1 || down);
+  const cue = down ? 'PUSTI!' : holdDown && holdR >= 1 ? 'DRŽI JOŠ!' : 'DRŽI!';
+  if ($('hcue').textContent !== cue) { $('hcue').textContent = cue; $('hcue').classList.toggle('rel', down); }
+  if (holdR >= 1 && was < 1) { try { if (navigator.vibrate) navigator.vibrate(40); } catch (err) {} }
+  if (mine.q === st.q.id && mine.a > 0 && (mine.a % 2 === 1) !== holdDown) holdSet(holdDown);   // the page was reopened while the game thought we were holding
+  if (mine.q === st.q.id && !mine.ok && now - holdSent > 400) { holdSent = now; send(); }      // until the game confirms it heard us
+  holdRaf = requestAnimationFrame(holdFrame);
+}
+$('hpad').addEventListener('pointerdown', (e) => { e.preventDefault(); try { $('hpad').setPointerCapture(e.pointerId); } catch (err) {} holdAt(e); holdSet(true); try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {} });
+$('hpad').addEventListener('pointermove', (e) => { if (holdDown) holdAt(e); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) $('hpad').addEventListener(ev, () => holdSet(false));
+$('hpad').addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+$('hpad').addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') holdSet(false); });
+$('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
+$('who').addEventListener('click', () => { editing = true; $('name').value = name; render(); });
+$('opts').addEventListener('click', (e) => {
+  const el = e.target.closest('.opt');
+  if (!el || !st || st.k !== 'vote') return;
+  mine = { q: st.q.id, a: +el.dataset.i, ok: false };
+  try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) {}
+  send(); render();
+});
+
+if (room) {
+  let openNow = 0;
+  net = link(room, { subs: ['s', 'e', 'k/' + id], onMsg, onStatus: (open) => {
+    if (open > openNow && name && !editing && ses) send();   // a relay came (back): say hello again, with my answer
+    openNow = open; render();
+  } });
+  // Keep trying until the game confirms it knows us and has our answer
+  setInterval(() => {
+    if (name && !editing && alive() && (!helloOk || (mine.q && !mine.ok && st && (st.k === 'vote' || st.k === 'tray' || st.k === 'tap') && st.q.id === mine.q))) send();
+    render();
+  }, 1300);
+  // Coming back from a locked screen or another app: sockets are checked at once, and replaced without asking after a long break
+  let hiddenAt = 0, wokeAt = 0;
+  const wake = () => {
+    const now = Date.now(), away = hiddenAt ? now - hiddenAt : 0;   // the wall clock, because it keeps running while the phone sleeps
+    if (document.visibilityState !== 'visible' || now - wokeAt < 1000) return;
+    wokeAt = now; hiddenAt = 0;
+    net.wake(away > 20000); keepAwake();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); else hiddenAt = Date.now(); });
+  window.addEventListener('pageshow', wake); window.addEventListener('online', wake); window.addEventListener('focus', wake);
+  keepAwake();
+}
+$('name').value = name;
+$('jerr').textContent = mem.get('note'); mem.set('note', '');
+render();
+</script>
+</body>
+</html>
